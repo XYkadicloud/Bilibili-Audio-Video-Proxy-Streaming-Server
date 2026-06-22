@@ -1,0 +1,33 @@
+#!/sbin/openrc-run
+
+name="bili_proxy"
+description="Bilibili Audio/Video Proxy Server"
+command="/usr/bin/python3"
+command_args="/root/bili_proxy_server.py"
+command_background=true
+pidfile="/var/run/bili_proxy.pid"
+logfile="/var/log/bili_proxy.log"
+
+depend() {
+    need net
+    after firewall
+}
+
+start_pre() {
+    checkpath -f "$logfile"
+}
+
+start() {
+    ebegin "Starting bili_proxy"
+    start-stop-daemon --start --background \
+        --make-pidfile --pidfile "$pidfile" \
+        --stdout "$logfile" --stderr "$logfile" \
+        --exec "$command" -- $command_args
+    eend $?
+}
+
+stop() {
+    ebegin "Stopping bili_proxy"
+    start-stop-daemon --stop --pidfile "$pidfile"
+    eend $?
+}
