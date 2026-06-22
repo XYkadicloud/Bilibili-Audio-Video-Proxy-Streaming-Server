@@ -19,8 +19,8 @@
 
 ```bash
 # 下载项目
-git clone https://github.com/yourusername/bilibili-proxy.git
-cd bilibili-proxy
+git clone https://github.com/XYkadicloud/Bilibili-Audio-Video-Proxy-Streaming-Server.git
+cd Bilibili-Audio-Video-Proxy-Streaming-Server
 
 # 运行安装脚本（支持 Arch Linux、Ubuntu、Debian、Alpine 等）
 sudo bash install.sh
