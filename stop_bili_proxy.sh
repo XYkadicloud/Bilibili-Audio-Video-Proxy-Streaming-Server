@@ -1,4 +1,11 @@
 #!/bin/sh
+# BiliProxy 停止脚本 (wrapper)
+# 优先使用 bili-manager，回退到直接停止
+
+if command -v bili-manager &>/dev/null; then
+    exec bili-manager stop
+fi
+
 PIDFILE="/var/run/bili_proxy.pid"
 
 if [ -f "$PIDFILE" ]; then

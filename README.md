@@ -22,51 +22,44 @@
 git clone https://github.com/XYkadicloud/Bilibili-Audio-Video-Proxy-Streaming-Server.git
 cd Bilibili-Audio-Video-Proxy-Streaming-Server
 
-# 运行安装脚本（支持 Arch Linux、Ubuntu、Debian、Alpine 等）
+# 运行安装脚本（支持 Arch Linux、Ubuntu、Debian、Alpine、CentOS、Fedora、openSUSE 及容器环境）
 sudo bash install.sh
+
+# 容器环境添加 --container 标志
+sudo bash install.sh --container
+
+# 纯命令行安装（无 TUI 界面）
+sudo bash install.sh --no-dialog
 ```
 
 ### 配置 Bilibili Cookie
 
-Cookie 是访问 Bilibili API 的必要凭证。获取步骤：
-
-1. 登录 [Bilibili](https://www.bilibili.com)
-2. 按 `F12` 打开开发者工具
-3. 切换到 `Application` → `Cookies`
-4. 复制以下关键 Cookie：
-   - `SESSDATA`
-   - `bili_jct`
-   - `DedeUserID`
-5. 将 Cookie 字符串写入配置文件：
-
 ```bash
-sudo tee /etc/bili_proxy/bili_cookie << 'EOF'
-SESSDATA=your_sessdata; bili_jct=your_bili_jct; DedeUserID=your_dedeuserid
-EOF
+# 使用管理脚本配置
+sudo bili-manager config-cookie
+
+# 或直接编辑文件
+sudo nano /etc/bili_proxy/bili_cookie
 ```
 
-6. 重启服务：
+### 管理服务
 
 ```bash
-sudo systemctl restart bili_proxy
+# TUI 管理面板（交互式菜单）
+sudo bili-manager
+
+# 命令行管理
+sudo bili-manager start        # 启动服务
+sudo bili-manager stop         # 停止服务
+sudo bili-manager restart      # 重启服务
+sudo bili-manager status       # 查看状态和访问地址
+sudo bili-manager logs         # 查看日志
+sudo bili-manager enable       # 设置开机自启
+sudo bili-manager disable      # 取消开机自启
+sudo bili-manager config-cookie    # 配置 Cookie
+sudo bili-manager config-ffmpeg    # 配置 FFmpeg
+sudo bili-manager config-website   # 配置网站参数
 ```
-
-### 启动服务
-
-```bash
-# 启动
-sudo systemctl start bili_proxy
-
-# 查看状态
-sudo systemctl status bili_proxy
-
-# 查看日志
-sudo journalctl -u bili_proxy -f
-```
-
-默认监听端口：`8000`
-
-访问：`http://your-server-ip:8000`
 
 ## 配置说明
 
@@ -124,7 +117,7 @@ FFMPEG_RESOLUTION=1920x1080
 修改后重启服务生效：
 
 ```bash
-sudo systemctl restart bili_proxy
+sudo bili-manager restart
 ```
 
 ### 修改码率
@@ -218,12 +211,21 @@ bili_proxy/
 ├── README.md              # 本文件
 ├── INSTALL.md             # 详细安装指南
 ├── DEPLOY.md              # 部署指南
-├── install.sh             # 安装脚本（支持多发行版）
-├── start_bili_proxy.sh    # 启动脚本
-├── stop_bili_proxy.sh     # 停止脚本
+├── install.sh             # 安装脚本（支持多发行版+容器）
+├── start_bili_proxy.sh    # 启动脚本 (wrapper)
+├── stop_bili_proxy.sh     # 停止脚本 (wrapper)
 ├── deploy_vps.sh          # VPS 部署脚本
 ├── bili_proxy.initd        # OpenRC 服务文件（Alpine）
 └── logrotate.bili_proxy    # 日志轮转配置
+
+安装后:
+├── /opt/bili_proxy/              # 安装目录
+├── /etc/bili_proxy/              # 配置目录
+│   ├── bili_cookie               # Bilibili Cookie
+│   ├── website.conf              # 网站配置
+│   ├── ffmpeg.conf               # FFmpeg 配置
+│   └── bili_history.json         # 浏览历史
+└── /usr/local/bin/bili-manager   # 管理脚本
 ```
 
 ## 常见问题
@@ -242,7 +244,7 @@ A: 编辑 `/etc/bili_proxy/website.conf`，修改 `LISTEN_PORT` 参数，然后�
 
 ### Q: 如何查看日志？
 
-A: 使用 `journalctl -u bili_proxy -f` 或查看 `/var/log/bili_proxy.log`。
+A: 使用 `sudo bili-manager logs` 或 `tail -f /var/log/bili_proxy.log`。
 
 ### Q: 支持哪些视频格式？
 

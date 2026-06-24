@@ -2,99 +2,86 @@
 
 ## 安装步骤
 
-### 1. 上传安装包到服务器
+### 1. 获取项目
 
 ```bash
-# 将整个 bili_proxy_deploy 目录上传到服务器的 /opt 目录
-scp -r bili_proxy_deploy/ root@your_server:/opt/
+git clone https://github.com/XYkadicloud/Bilibili-Audio-Video-Proxy-Streaming-Server.git
+cd Bilibili-Audio-Video-Proxy-Streaming-Server
 ```
 
 ### 2. 运行安装脚本
 
 ```bash
-# SSH 登录服务器
-ssh root@your_server
+# 默认安装（自动检测环境）
+sudo bash install.sh
 
-# 进入安装目录
-cd /opt/bili_proxy_deploy
+# 容器环境
+sudo bash install.sh --container
 
-# 运行安装脚本
-./install.sh
+# 非交互模式（自动使用默认配置）
+sudo bash install.sh --non-interactive
+
+# 纯命令行（不使用 TUI 界面）
+sudo bash install.sh --no-dialog
 ```
 
-### 3. 安装流程
+### 3. 配置 Cookie
 
-安装脚本会显示半图形化界面，按以下顺序操作：
+```bash
+sudo bili-manager config-cookie
+```
 
-1. **选择 "1" - 安装/更新 BiliProxy**
-   - 自动安装 Python 3 和 FFmpeg
-   - 自动创建服务和配置文件
+### 4. 启动服务
 
-2. **配置 Bilibili Cookie**
-   - 安装完成后会提示输入 Cookie
-   - 也可以在主菜单选择 "2" 单独配置
-
-3. **配置 FFmpeg 参数**（可选）
-   - 选择 "3" 配置编码参数
-   - 默认值已针对低内存服务器优化
-
-4. **配置网站参数**（可选）
-   - 选择 "4" 配置监听端口和地址
-   - 默认监听所有 IPv4/IPv6 地址
-
-5. **启动服务**
-   - 选择 "5" 启动服务
-   - 选择 "8" 查看访问地址
-
-## 访问地址
-
-安装完成后，可通过以下方式访问：
-
-- **IPv4**: `http://你的服务器IP:8000/`
-- **IPv6**: `http://[你的IPv6地址]:8000/`
+```bash
+sudo bili-manager start
+sudo bili-manager status
+```
 
 ## 管理命令
 
-### 使用安装脚本管理
+安装完成后使用 `bili-manager` 进行所有管理操作：
+
+| 命令 | 说明 |
+|------|------|
+| `sudo bili-manager` | 打开 TUI 交互式管理面板 |
+| `sudo bili-manager start` | 启动服务 |
+| `sudo bili-manager stop` | 停止服务 |
+| `sudo bili-manager restart` | 重启服务 |
+| `sudo bili-manager status` | 查看服务和访问地址 |
+| `sudo bili-manager logs [行数]` | 查看日志 |
+| `sudo bili-manager enable` | 设置开机自启 |
+| `sudo bili-manager disable` | 取消开机自启 |
+| `sudo bili-manager config-cookie` | 配置 Bilibili Cookie |
+| `sudo bili-manager config-ffmpeg` | 配置 FFmpeg 参数 |
+| `sudo bili-manager config-website` | 配置网站参数 |
+
+## 容器部署
 
 ```bash
-./install.sh
-# 然后选择相应菜单项
+# Docker 部署时使用 --container 标志
+sudo bash install.sh --container
+
+# 在 Dockerfile 中:
+RUN bash install.sh --container --non-interactive
+
+# 容器启动后:
+CMD ["python3", "/opt/bili_proxy/bili_proxy_server.py"]
 ```
 
-### 使用命令行管理
+容器模式会自动跳过 systemd/OpenRC 服务创建，使用直接进程管理。
 
-```bash
-# 启动服务
-rc-service bili_proxy start
+## 支持的发行版
 
-# 停止服务
-rc-service bili_proxy stop
-
-# 重启服务
-rc-service bili_proxy restart
-
-# 查看状态
-rc-service bili_proxy status
-
-# 查看日志
-tail -f /var/log/bili_proxy.log
-```
-
-### 使用脚本管理
-
-```bash
-cd /opt/bili_proxy
-
-# 启动
-./start.sh
-
-# 停止
-./stop.sh
-
-# 查看状态
-./status.sh
-```
+| 发行版 | 包管理器 | 服务管理 |
+|--------|----------|----------|
+| Arch Linux | pacman | systemd |
+| Ubuntu/Debian | apt | systemd |
+| Alpine Linux | apk | OpenRC |
+| CentOS/RHEL | yum | systemd |
+| Fedora | dnf | systemd |
+| openSUSE | zypper | systemd |
+| Docker/Podman/LXC | - | 直接管理 |
 
 ## 配置文件位置
 
@@ -112,67 +99,29 @@ cd /opt/bili_proxy
 2. 按 `F12` 打开开发者工具
 3. 切换到 `Application` (应用程序) 标签
 4. 左侧选择 `Cookies` -> `https://www.bilibili.com`
-5. 复制所有 Cookie 内容（或关键字段：`SESSDATA`, `bili_jct`, `DedeUserID`）
-
-## 常见问题
-
-### Q: 安装脚本无法运行？
-
-```bash
-# 确保有执行权限
-chmod +x install.sh
-
-# 确保使用 root 用户
-sudo ./install.sh
-```
-
-### Q: FFmpeg 安装失败？
-
-```bash
-# 手动安装
-apk update
-apk add ffmpeg
-```
-
-### Q: 如何更新到新版本？
-
-```bash
-# 上传新的 bili_proxy_server.py 到 /opt/bili_proxy_deploy/
-# 然后运行安装脚本，选择 "1" 安装/更新
-```
-
-### Q: 如何查看服务器是否支持 IPv6？
-
-```bash
-# 查看 IPv6 地址
-ip -6 addr show
-
-# 测试 IPv6 连接
-curl -6 http://[::1]:8000/
-```
+5. 复制所有 Cookie 内容
 
 ## 卸载
 
 ```bash
 # 停止服务
-rc-service bili_proxy stop
-
-# 删除服务
-rc-update del bili_proxy
-rm /etc/init.d/bili_proxy
+sudo bili-manager stop
+sudo bili-manager disable
 
 # 删除文件
+rm -f /usr/local/bin/bili-manager
 rm -rf /opt/bili_proxy
 rm -rf /etc/bili_proxy
-rm /var/log/bili_proxy.log
-rm /etc/logrotate.d/bili_proxy
+rm -f /var/log/bili_proxy.log
+rm -f /etc/systemd/system/bili_proxy.service
+rm -f /etc/init.d/bili_proxy
+rm -f /etc/logrotate.d/bili_proxy
 ```
 
 ## 技术支持
 
-- 项目地址: [GitHub Repository]
-- 问题反馈: [Issues]
+- 项目地址: https://github.com/XYkadicloud/Bilibili-Audio-Video-Proxy-Streaming-Server
 
 ---
 
-**注意**: 此安装脚本仅支持 Alpine Linux 3.19+ 系统。
+**注意**: 本安装脚本支持 Arch、Ubuntu、Debian、Alpine、CentOS、RHEL、Fedora、openSUSE 及 Docker/Podman/LXC 容器环境。
